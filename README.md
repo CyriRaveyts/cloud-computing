@@ -1,77 +1,75 @@
 # Storingsmelder
-Naam:Cyril Raveyts
 
-Een klein meldingensysteem voor storingen. Je meldt een storing via een
-formulier, je ziet de openstaande meldingen in een lijst, en je sluit ze af als
-ze opgelost zijn.
+Storingsmelder is een applicatie waarmee gebruikers storingen kunnen melden en bekijken. De applicatie draait op Kubernetes en gebruikt PostgreSQL als database.
 
-Deze applicatie is het startpunt voor **Cloud computing (B-UCLL-MGN13A)**. Je
-werkt er het hele semester mee. De applicatie zelf verandert bijna niet, wat
-verandert is hoe en waar ze draait.
+## Vereisten
 
-Installatie en gebruik
+- Docker Desktop met een draaiend Kubernetes-cluster.
+- kubectl.
+- Internetverbinding om de Docker-image te downloaden.
 
-1. Download het project
+## Installatie
 
-Open PowerShell en voer de volgende commando's uit:
+### 1. Download het project
 
+```powershell
 git clone https://github.com/cyriraveyts/cloud-computing.git
-
 cd cloud-computing
+```
 
-2. Maak het configuratiebestand
+### 2. Maak een namespace
 
-Maak een kopie van het voorbeeldbestand:
+```powershell
+kubectl create namespace proef
+```
 
-Copy-Item .env.example .env
+### 3. Start de applicatie en database
 
-Open het bestand .env in een teksteditor en vul de volgende waarden in:
+```powershell
+kubectl apply -f k8s/ -n proef
+```
 
-POSTGRES_DB=storingsmelder
+### 4. Controleer de Pods
 
-POSTGRES_USER=storingsmelder
+```powershell
+kubectl get pods -n proef
+```
 
-POSTGRES_PASSWORD=Storingsmelder123
+Wacht tot de twee applicatie-Pods en de database-Pod draaien.
 
-Je mag een eigen wachtwoord kiezen.
+### 5. Open de applicatie
 
-Belangrijk: deel het .env-bestand niet en upload het niet naar GitHub. Het bevat je wachtwoord.
+```powershell
+kubectl port-forward service/storingsmelder 8000:80 -n proef
+```
 
-3. Start de applicatie
-
-Voer vanuit de map cloud-computing het volgende commando uit:
-
-docker compose up -d --build
-
-4. Open de applicatie
-
-Open je browser en ga naar:
+Open daarna in je browser:
 
 http://localhost:8000
 
-5. Controleer de containers
+### 6. Stop de applicatie
 
-Om te controleren of de services draaien, gebruik je:
+Stop de port-forward met Ctrl+C.
 
-docker compose ps
+Verwijder daarna de namespace met:
 
-Om de logs van de applicatie te bekijken:
+```powershell
+kubectl delete namespace proef
+```
 
-docker compose logs web
+## Docker-image
 
-Om de logs van de database te bekijken:
+De applicatie gebruikt deze publieke image:
 
-docker compose logs db
+`ghcr.io/cyriraveyts/storingsmelder:1.0`
 
-6. Stop of start de applicatie opnieuw
+## Gebruikte technologieën
 
-Stop de applicatie met:
-
-docker compose down
-
-Start ze opnieuw met:
-
-docker compose up -d
+- Kubernetes
+- Docker
+- PostgreSQL
+- Python
+- GitHub Container Registry
 
 ---
 
